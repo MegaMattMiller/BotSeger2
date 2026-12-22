@@ -1,0 +1,24 @@
+{
+  "name": "botseger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.3.5",
+    "wrangler": "^4.177.0"
+  }
+}
