@@ -6,6 +6,26 @@ import { buildChain, generate } from './markov'
 const model = ref(null)
 const lyric = ref('')
 const spinning = ref(false)
+const copied = ref(false)
+
+async function copyLyric() {
+  if (!lyric.value) return
+  try {
+    await navigator.clipboard.writeText(lyric.value)
+  } catch {
+    // Fallback for older browsers / non-secure contexts
+    const ta = document.createElement('textarea')
+    ta.value = lyric.value
+    ta.style.position = 'fixed'
+    ta.style.opacity = '0'
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    ta.remove()
+  }
+  copied.value = true
+  setTimeout(() => (copied.value = false), 1500)
+}
 
 onMounted(() => {
   const lines = rawCorpus
@@ -36,9 +56,14 @@ function spin() {
         <pre>{{ lyric || '…' }}</pre>
       </div>
 
-      <button :class="{ spinning }" :disabled="!model || spinning" @click="spin">
-        {{ spinning ? "Rockin'…" : 'Give me a lyric' }}
-      </button>
+      <div class="actions">
+        <button :class="{ spinning }" :disabled="!model || spinning" @click="spin">
+          {{ spinning ? "Rockin'…" : 'Give me a lyric' }}
+        </button>
+        <button class="secondary" :disabled="!lyric" @click="copyLyric">
+          {{ copied ? 'Copied!' : 'Copy lyrics' }}
+        </button>
+      </div>
     </div>
   </main>
 </template>
@@ -100,6 +125,13 @@ pre {
   white-space: pre-wrap;
 }
 
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
 button {
   font: inherit;
   padding: 0.8rem 2rem;
@@ -120,6 +152,16 @@ button:hover:not(:disabled) {
 button:disabled {
   opacity: 0.7;
   cursor: wait;
+}
+
+button.secondary {
+  background: transparent;
+  color: #f4eefc;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+button.secondary:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.6);
 }
 
 .spinning {
